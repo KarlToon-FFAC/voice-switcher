@@ -1,0 +1,1 @@
+"""Voice Switcher for Windows."""

@@ -1,0 +1,4 @@
+pycaw==20260927
+pystray==0.19.5
+Pillow>=10.4,<13
+sounddevice>=0.5.3,<0.6
