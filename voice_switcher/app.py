@@ -15,7 +15,7 @@ import pystray
 from PIL import ImageTk
 
 from .audio import WindowsAudio
-from .audio_test import chime_wave, meter_level
+from .audio_test import play_chime, meter_level
 from .core import (Profile, ROLES, Settings, load_settings,
                    next_color, save_settings, switch_profile)
 from .icon import tray_image
@@ -395,8 +395,7 @@ class App:
         self.tone_button.configure(state="disabled")
         def work():
             try:
-                import winsound
-                winsound.PlaySound(chime_wave(), winsound.SND_MEMORY | winsound.SND_SYNC | winsound.SND_NODEFAULT)
+                play_chime()
                 self.events.put(("tone", None))
             except Exception as exc:
                 logging.exception("Chime failed")

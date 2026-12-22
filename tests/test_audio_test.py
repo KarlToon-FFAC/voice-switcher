@@ -2,9 +2,12 @@ import io
 import math
 import unittest
 import wave
+import sys
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from array import array
 
-from voice_switcher.audio_test import chime_wave, meter_level, pcm_peak
+from voice_switcher.audio_test import chime_wave, meter_level, pcm_peak, play_chime
 
 
 class AudioSignalTest(unittest.TestCase):
@@ -32,3 +35,12 @@ class AudioSignalTest(unittest.TestCase):
         self.assertEqual(meter_level(1), 1)
         self.assertEqual(meter_level(float("nan")), 0)
         self.assertGreater(meter_level(.1), meter_level(.01))
+
+    def test_playback_compatible_with_python312(self):
+        # Deliberately lacks SND_SYNC, matching Python 3.12 winsound.
+        fake = SimpleNamespace(SND_MEMORY=4, SND_NODEFAULT=2, PlaySound=Mock())
+        with patch.dict(sys.modules, {"winsound": fake}):
+            play_chime()
+        sound, flags = fake.PlaySound.call_args.args
+        self.assertEqual(flags, 6)
+        self.assertEqual(sound[:4], b"RIFF")

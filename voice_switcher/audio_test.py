@@ -56,3 +56,13 @@ def chime_wave(rate=44100):
         output.setframerate(rate)
         output.writeframes(samples.tobytes())
     return stream.getvalue()
+
+
+def play_chime():
+    """Synchronous memory playback on the caller's worker thread.
+
+    Synchronous playback is the default; the named SND_SYNC constant was
+    only exposed in Python 3.14. Do not reference it on Python 3.12.
+    """
+    import winsound
+    winsound.PlaySound(chime_wave(), winsound.SND_MEMORY | winsound.SND_NODEFAULT)
