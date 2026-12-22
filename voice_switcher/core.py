@@ -1,6 +1,7 @@
 """Platform-independent profiles, persistence and verified switch transaction."""
 from __future__ import annotations
 
+import colorsys
 import json
 import os
 from dataclasses import asdict, dataclass
@@ -9,6 +10,26 @@ from typing import Protocol
 
 ROLES = (0, 1, 2)  # Console, Multimedia, Communications
 DEFAULT_HOTKEY = "Ctrl+Alt+V"
+PROFILE_COLORS = ("#1267D5", "#15966B", "#9255D0", "#E57826", "#CB4251",
+                  "#0B929D", "#AD8A15", "#5A6EAA", "#D34D9C", "#656B70")
+
+
+def valid_color(value):
+    return (isinstance(value, str) and len(value) == 7 and value[0] == "#"
+            and all(c in "0123456789abcdefABCDEF" for c in value[1:]))
+
+
+def next_color(profiles):
+    used = {p.color.lower() for p in profiles}
+    for c in PROFILE_COLORS:
+        if c.lower() not in used:
+            return c
+    for index in range(len(used) + 1):
+        rgb = colorsys.hsv_to_rgb((index * 0.61803398875) % 1, 0.65, 0.70)
+        c = "#" + "".join(f"{round(v * 255):02X}" for v in rgb)
+        if c.lower() not in used:
+            return c
+    return "#1267D5"
 
 
 @dataclass(frozen=True)
@@ -22,6 +43,7 @@ class Profile:
     name: str
     output: Device
     input: Device
+    color: str = PROFILE_COLORS[0]
 
 
 class AudioBackend(Protocol):
@@ -94,7 +116,10 @@ def load_settings(path: Path) -> Settings:
     profiles = []
     names = set()
     for item in data["profiles"]:
-        p = Profile(item["name"], Device(**item["output"]), Device(**item["input"]))
+        color = item.get("color", next_color(profiles))
+        if not valid_color(color):
+            raise ValueError("预设颜色无效")
+        p = Profile(item["name"], Device(**item["output"]), Device(**item["input"]), color)
         if not all(isinstance(v, str) and v.strip() for v in
                    (p.name, p.input.id, p.input.name, p.output.id, p.output.name)):
             raise ValueError("预设数据无效")

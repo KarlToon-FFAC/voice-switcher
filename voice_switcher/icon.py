@@ -2,10 +2,10 @@
 from PIL import Image, ImageDraw
 
 
-def tray_image():
+def tray_image(color="#1255BD"):
     image = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
-    d.rounded_rectangle((3, 3, 125, 125), radius=30, fill="#1255BD")
+    d.rounded_rectangle((3, 3, 125, 125), radius=30, fill=color)
     d.arc((20, 18, 108, 101), 180, 360, fill="white", width=10)
     d.rounded_rectangle((17, 57, 41, 96), radius=9, fill="white")
     d.rounded_rectangle((87, 57, 111, 96), radius=9, fill="white")

@@ -6,10 +6,6 @@ import os
 if __name__ == "__main__":
     if sys.platform != "win32":
         raise SystemExit("Voice Switcher requires Windows 10/11.")
-    if len(sys.argv) == 4 and sys.argv[1] == "--audio-test":
-        from voice_switcher.audio_test import main
-        main(sys.argv[2], sys.argv[3])
-        raise SystemExit(0)
     directory = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "VoiceSwitcher"
     directory.mkdir(parents=True, exist_ok=True)
     from logging.handlers import RotatingFileHandler

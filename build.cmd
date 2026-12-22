@@ -6,6 +6,6 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m voice_switcher.icon
 if errorlevel 1 exit /b 1
-".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed --name VoiceSwitcher --icon voice-switcher.ico --collect-all _sounddevice_data --hidden-import pystray._win32 main.py
+".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed --name VoiceSwitcher --icon voice-switcher.ico --hidden-import pystray._win32 main.py
 if errorlevel 1 exit /b 1
 echo Built dist\VoiceSwitcher.exe

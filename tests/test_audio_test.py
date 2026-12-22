@@ -1,18 +1,34 @@
+import io
+import math
 import unittest
+import wave
 from array import array
-from voice_switcher.audio_test import convert, tone
+
+from voice_switcher.audio_test import chime_wave, meter_level, pcm_peak
 
 
 class AudioSignalTest(unittest.TestCase):
-    def test_tone_is_audible_but_not_clipped(self):
-        samples = tone(8000, 2, 0.2)
-        self.assertEqual(len(samples), 3200)
+    def test_chime_short_audible_not_clipped(self):
+        with wave.open(io.BytesIO(chime_wave(8000)), "rb") as source:
+            self.assertEqual(source.getnchannels(), 1)
+            self.assertEqual(source.getsampwidth(), 2)
+            self.assertAlmostEqual(source.getnframes() / source.getframerate(), .58, places=2)
+            samples = array("h")
+            samples.frombytes(source.readframes(source.getnframes()))
+        self.assertEqual(samples[0], 0)
         self.assertGreater(max(samples), 1000)
         self.assertLess(max(samples), 32767)
-        self.assertEqual(samples[0], 0)
-        self.assertEqual(samples[::2], samples[1::2])
 
-    def test_convert_mono_to_stereo_and_resample(self):
-        samples = convert(array("h", [0, 1000, 2000]), 1000, 2000, 2)
-        self.assertEqual(list(samples), [0, 0, 500, 500, 1000, 1000,
-                                         1500, 1500, 2000, 2000, 2000, 2000])
+    def test_peak_pcm(self):
+        self.assertEqual(pcm_peak(array("h", [0, 16384, -100]).tobytes(), 16), .5)
+        self.assertEqual(pcm_peak(array("i", [-2147483648]).tobytes(), 32), 1.0)
+        self.assertEqual(pcm_peak(bytes([128, 0]), 8), 1)
+        self.assertEqual(pcm_peak(bytes([0, 0, 0x80]), 24), 1)
+        self.assertEqual(pcm_peak(b"", 16), 0)
+
+    def test_float_and_meter(self):
+        self.assertAlmostEqual(pcm_peak(array("f", [0, -.5, float("nan")]).tobytes(), 32, True), .5)
+        self.assertEqual(meter_level(0), 0)
+        self.assertEqual(meter_level(1), 1)
+        self.assertEqual(meter_level(float("nan")), 0)
+        self.assertGreater(meter_level(.1), meter_level(.01))

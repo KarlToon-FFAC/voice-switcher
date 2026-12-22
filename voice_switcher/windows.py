@@ -137,3 +137,59 @@ class Hotkey:
     def close(self):
         self.stop_event.set()
         self.thread.join(timeout=2)
+
+
+# Borderless Tk popup: resolve the wrapper HWND rather than the Tk child HWND.
+user32.GetAncestor.argtypes = [wt.HWND, wt.UINT]
+user32.GetAncestor.restype = wt.HWND
+user32.GetForegroundWindow.argtypes = []
+user32.GetForegroundWindow.restype = wt.HWND
+user32.SetForegroundWindow.argtypes = [wt.HWND]
+user32.SetForegroundWindow.restype = wt.BOOL
+user32.GetCursorPos.argtypes = [ct.POINTER(wt.POINT)]
+user32.GetCursorPos.restype = wt.BOOL
+user32.MonitorFromPoint.argtypes = [wt.POINT, wt.DWORD]
+user32.MonitorFromPoint.restype = wt.HANDLE
+user32.SetWindowPos.argtypes = [wt.HWND, wt.HWND, ct.c_int, ct.c_int,
+                               ct.c_int, ct.c_int, wt.UINT]
+user32.SetWindowPos.restype = wt.BOOL
+
+
+class MonitorInfo(ct.Structure):
+    _fields_ = [("cbSize", wt.DWORD), ("rcMonitor", wt.RECT),
+                ("rcWork", wt.RECT), ("dwFlags", wt.DWORD)]
+
+
+user32.GetMonitorInfoW.argtypes = [wt.HANDLE, ct.POINTER(MonitorInfo)]
+user32.GetMonitorInfoW.restype = wt.BOOL
+
+
+def root_handle(widget):
+    hwnd = widget.winfo_id()
+    return user32.GetAncestor(hwnd, 2) or hwnd
+
+
+def popup_active(widget):
+    foreground = user32.GetForegroundWindow()
+    return not foreground or foreground == root_handle(widget)
+
+
+def position_popup(widget):
+    cursor = wt.POINT()
+    if not user32.GetCursorPos(ct.byref(cursor)):
+        return
+    monitor = user32.MonitorFromPoint(cursor, 2)
+    info = MonitorInfo()
+    info.cbSize = ct.sizeof(info)
+    if not monitor or not user32.GetMonitorInfoW(monitor, ct.byref(info)):
+        return
+    work = info.rcWork
+    width, height = widget.winfo_width(), widget.winfo_height()
+    x = max(work.left + 6, min(cursor.x + 8, work.right - width - 6))
+    y = max(work.top + 6, min(cursor.y + 8, work.bottom - height - 6))
+    user32.SetWindowPos(root_handle(widget), wt.HWND(-1), x, y, 0, 0, 0x0011)
+
+
+def activate_popup(widget):
+    user32.SetForegroundWindow(root_handle(widget))
+    widget.focus_force()
