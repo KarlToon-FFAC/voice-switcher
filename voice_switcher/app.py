@@ -318,8 +318,9 @@ class App:
             self.alert("showerror", "未能切换设备", str(exc))
         else:
             self.status.set("已切换 · " + self.fitted(profile.name, 200))
+            # Preserve the existing visibility: a popup selection stays open;
+            # a tray-menu selection must not open a hidden popup.
             self.refresh()
-            self.hide()
 
     def draw_meter(self):
         self.meter.delete("all")
