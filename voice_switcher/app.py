@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 
 import pystray
+from PIL import ImageTk
 from .icon import tray_image
 
 from .audio import WindowsAudio
@@ -57,6 +58,8 @@ class App:
     def build(self):
         root = self.root
         root.title("Voice Switcher")
+        self.window_icon = ImageTk.PhotoImage(tray_image())
+        root.iconphoto(True, self.window_icon)
         root.geometry("720x540")
         root.minsize(520, 370)
         root.configure(bg=BG)
